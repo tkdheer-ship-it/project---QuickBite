@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Discover local restaurants and dishes with QuickBite."
+    />
+    <title>QuickBite | Discover great food nearby</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <nav id="navbar" aria-label="Main navigation"></nav>
+    <div id="api-health" class="container" aria-live="polite"></div>
+    <header class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Good food, close by</p>
+          <h1>Discover the Best Food <span>Near You</span></h1>
+          <p>
+            Find a local favorite, explore the menu, and make your next meal
+            something special.
+          </p>
+          <form id="restaurant-search-form" class="hero-search" role="search">
+            <label class="sr-only" for="restaurant-search"
+              >Search restaurants and dishes</label
+            >
+            <input
+              id="restaurant-search"
+              type="search"
+              placeholder="Search restaurants or dishes"
+              autocomplete="off"
+            />
+            <button class="btn btn-primary" type="submit">Search</button>
+          </form>
+        </div>
+        <div class="hero-visual">
+          <img
+            src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1000&auto=format&fit=crop&q=85"
+            alt="A table of freshly prepared colorful food"
+          />
+          <div class="hero-note">
+            Fresh finds, local favorites
+            <span>Explore menus from nearby kitchens</span>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="section" aria-labelledby="categories-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Find your craving</p>
+            <h2 id="categories-title">Explore food favorites</h2>
+          </div>
+          <p>Choose a dish to find restaurants serving it.</p>
+        </div>
+        <div class="category-grid">
+          <button class="category-tile" type="button" data-category="dosa">
+            <img
+              src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80"
+              alt=""
+              aria-hidden="true"
+            />
+            <span>Dosa &amp; South Indian</span>
+          </button>
+          <button class="category-tile" type="button" data-category="pizza">
+            <img
+              src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop&q=80"
+              alt=""
+              aria-hidden="true"
+            />
+            <span>Pizza favorites</span>
+          </button>
+          <button class="category-tile" type="button" data-category="garlic">
+            <img
+              src="https://images.unsplash.com/photo-1573140247632-f8fd74997d5c?w=800&auto=format&fit=crop&q=80"
+              alt=""
+              aria-hidden="true"
+            />
+            <span>Sides &amp; snacks</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section" id="restaurants" aria-labelledby="restaurants-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Made for your next meal</p>
+            <h2 id="restaurants-title">Popular restaurants</h2>
+            <p>Browse places and menus available in QuickBite.</p>
+          </div>
+          <div class="listing-tools">
+            <label class="sr-only" for="location-filter">Filter by location</label>
+            <select id="location-filter" aria-label="Filter by location">
+              <option value="">All locations</option>
+            </select>
+            <label class="sr-only" for="restaurant-sort">Sort restaurants</label>
+            <select id="restaurant-sort" aria-label="Sort restaurants">
+              <option value="rating">Top rated</option>
+              <option value="name">Name A–Z</option>
+            </select>
+            <label class="check-control" for="open-only">
+              <input id="open-only" type="checkbox" />
+              Open now
+            </label>
+          </div>
+        </div>
+        <div id="restaurant-list" class="grid" aria-live="polite">
+          <p class="muted">Loading restaurants...</p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="top-rated-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">A little extra love</p>
+            <h2 id="top-rated-title">Top-rated near you</h2>
+            <p>Sorted by the ratings shared by each restaurant.</p>
+          </div>
+        </div>
+        <div id="top-rated-list" class="grid" aria-live="polite"></div>
+      </section>
+
+      <section class="section" aria-labelledby="dishes-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">From the menu</p>
+            <h2 id="dishes-title">Dishes worth discovering</h2>
+            <p>A few menu highlights from restaurants on QuickBite.</p>
+          </div>
+        </div>
+        <div id="dish-list" class="dish-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="section">
+        <div class="discovery-banner">
+          <div>
+            <h2>Your next favorite meal could be just around the corner.</h2>
+            <p>Explore local menus and find something delicious today.</p>
+          </div>
+          <a class="btn" href="#restaurants">Explore restaurants</a>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="container">
+        <h3>QuickBite</h3>
+        <p>Good food, found close by.</p>
+        <p>
+          <a href="index.html">Discover</a>
+          <span aria-hidden="true"> · </span>
+          <a href="login.html">Sign in</a>
+          <span aria-hidden="true"> · </span>
+          <a href="register.html">Create an account</a>
+        </p>
+        <p>© 2026 QuickBite</p>
+      </div>
+    </footer>
+    <script type="module" src="js/pages/index.js"></script>
+  </body>
+</html>

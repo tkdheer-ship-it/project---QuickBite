@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Your Cart | QuickBite</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <nav id="navbar" aria-label="Main navigation"></nav>
+    <main class="container">
+      <section class="dashboard-header">
+        <div>
+          <h1>Your Cart</h1>
+          <p>Review your items before checkout.</p>
+        </div>
+        <a class="btn btn-secondary" href="index.html">Browse restaurants</a>
+      </section>
+      <div id="message"></div>
+      <div class="split-layout">
+        <section id="cart-items" class="section"></section>
+        <aside class="card">
+          <h2>Checkout</h2>
+          <div class="row-between">
+            <strong>Items total</strong><strong id="cart-total">₹0</strong>
+          </div>
+          <p class="muted">Checkout uses QuickBite's dummy payment flow; no real payment is collected. Delivery fees are not included.</p>
+          <form id="checkout-form">
+            <div class="form-group">
+              <label for="delivery-address">Delivery Address</label
+              ><textarea
+                id="delivery-address"
+                rows="3"
+                required
+                placeholder="Hostel, room number, landmark..."
+              ></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Place Order</button>
+          </form>
+        </aside>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="container">
+        <h3>QuickBite</h3>
+        <p>Good food, found close by.</p>
+        <p>© 2026 QuickBite</p>
+      </div>
+    </footer>
+    <script type="module" src="js/pages/cart.js"></script>
+  </body>
+</html>

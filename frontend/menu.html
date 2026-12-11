@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Restaurant Menu | QuickBite</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <nav id="navbar" aria-label="Main navigation"></nav>
+    <main class="container">
+      <section class="dashboard-header">
+        <div class="restaurant-heading">
+          <img id="restaurant-image" src="" alt="" />
+          <div>
+            <p class="eyebrow">Discover the menu</p>
+            <h1 id="restaurant-title">Restaurant Menu</h1>
+            <p id="restaurant-description"></p>
+          </div>
+        </div>
+        <a class="btn btn-primary menu-cart-button" href="cart.html"
+          >Cart (<span id="cart-count">0</span>)</a
+        >
+      </section>
+      <div id="message"></div>
+      <section class="section" aria-labelledby="menu-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Made fresh</p>
+            <h2 id="menu-heading">Food menu</h2>
+          </div>
+        </div>
+        <div id="menu-list" class="grid"></div>
+      </section>
+    </main>
+    <footer class="footer">QuickBite · © 2026</footer>
+    <script type="module" src="js/pages/menu.js"></script>
+  </body>
+</html>

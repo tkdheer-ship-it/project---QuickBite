@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Customer Dashboard | QuickBite</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <nav id="navbar" aria-label="Main navigation"></nav>
+    <main class="container">
+      <section class="dashboard-header">
+        <div>
+          <p class="eyebrow">Your QuickBite account</p>
+          <h1>Your dashboard</h1>
+          <p>Welcome, <strong id="customer-name">Customer</strong></p>
+        </div>
+        <a class="btn btn-primary" href="index.html">Order Food</a>
+      </section>
+      <section class="section">
+        <div class="stats-grid">
+          <article class="card stat-card">
+            <h3>Total Orders</h3>
+            <p id="total-orders">0</p>
+          </article>
+          <article class="card stat-card">
+            <h3>Total Spent</h3>
+            <p id="total-spent">₹0</p>
+          </article>
+          <article class="card stat-card">
+            <h3>Delivered Orders</h3>
+            <p id="delivered-orders">0</p>
+          </article>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Order history</p>
+            <h2>My orders</h2>
+          </div>
+        </div>
+        <div id="orders-list" class="grid"></div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="container">
+        <h3>QuickBite</h3>
+        <p>Good food, found close by.</p>
+        <p>© 2026 QuickBite</p>
+      </div>
+    </footer>
+    <script type="module" src="js/pages/customer.js"></script>
+  </body>
+</html>

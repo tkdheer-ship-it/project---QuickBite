@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Owner Dashboard | QuickBite</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <nav id="navbar" aria-label="Main navigation"></nav>
+    <main class="container">
+      <section class="dashboard-header">
+        <div>
+          <p class="eyebrow">QuickBite for partners</p>
+          <h1>Restaurant dashboard</h1>
+          <h2 id="restaurant-name">My Restaurant</h2>
+          <p>Manage your restaurant and customer orders.</p>
+        </div>
+        <a href="owner-menu.html" class="btn btn-primary">Manage Menu</a>
+      </section>
+      <div id="message"></div>
+      <section class="section">
+        <h2>Restaurant overview</h2>
+        <div id="owner-stats" class="stats-grid"></div>
+      </section>
+      <section class="section">
+        <h2>Incoming orders</h2>
+        <div id="owner-orders" class="grid"><p>Loading orders...</p></div>
+      </section>
+    </main>
+    <footer class="footer">QuickBite · © 2026</footer>
+    <script type="module" src="js/pages/owner.js"></script>
+  </body>
+</html>
