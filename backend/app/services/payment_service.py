@@ -1,5 +1,5 @@
 from fastapi import HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
@@ -88,6 +88,22 @@ def request_order_return(
             detail="A return has already been submitted for this order",
         )
 
+    # Use a conditional update so simultaneous requests cannot both succeed.
+    claimed = db.execute(
+        update(Order)
+        .where(
+            Order.id == order.id,
+            Order.status == OrderStatus.DELIVERED,
+            Order.return_status == ReturnStatus.NONE,
+        )
+        .values(return_status=ReturnStatus.REQUESTED, return_reason=payload.reason)
+    )
+    if claimed.rowcount != 1:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A return has already been submitted for this order",
+        )
     order.return_status = ReturnStatus.REQUESTED
     order.return_reason = payload.reason
     add_order_reminder(
@@ -152,6 +168,29 @@ def decide_owner_return(
             detail="Order does not have a pending return request",
         )
 
+    # Claim the pending request atomically to prevent duplicate owner decisions.
+    decided = db.execute(
+        update(Order)
+        .where(
+            Order.id == order.id,
+            Order.return_status == ReturnStatus.REQUESTED,
+        )
+        .values(
+            return_status=payload.status,
+            return_admin_note=payload.admin_note,
+            **(
+                {"payment_status": PaymentStatus.REFUND_PENDING}
+                if payload.status == ReturnStatus.APPROVED
+                else {}
+            ),
+        )
+    )
+    if decided.rowcount != 1:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Order does not have a pending return request",
+        )
     order.return_status = payload.status
     order.return_admin_note = payload.admin_note
     if payload.status == ReturnStatus.APPROVED:

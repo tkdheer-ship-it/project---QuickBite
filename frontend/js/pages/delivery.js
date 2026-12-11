@@ -13,10 +13,15 @@ if (!user || user.role !== "delivery") {
   location.href = "login.html";
 } else {
   const root = document.getElementById("delivery-orders");
-  const restaurants = await api.restaurants.getRestaurants();
+  let orders = [], dashboard;
+  const [restaurants, initialOrders, initialDashboard] = await Promise.all([
+    api.restaurants.getRestaurants(), api.delivery.getOrders(), api.delivery.getDashboard(),
+  ]);
+  orders = initialOrders;
+  dashboard = initialDashboard;
   const restaurantsById = new Map(restaurants.map((r) => [r.id, r]));
-  async function draw() {
-    const [orders, dashboard] = await Promise.all([
+  async function draw(refresh = false) {
+    if (refresh || !dashboard) [orders, dashboard] = await Promise.all([
       api.delivery.getOrders(),
       api.delivery.getDashboard(),
     ]);
@@ -76,11 +81,18 @@ if (!user || user.role !== "delivery") {
   root.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-id]");
     if (!b) return;
+    if (b.disabled) return;
+    const idleLabel = b.textContent;
+    b.disabled = true; b.setAttribute("aria-busy", "true"); b.textContent = "Saving…";
     try {
-      await api.delivery.updateOrderStatus(b.dataset.id, b.dataset.status);
+      const updated = await api.delivery.updateOrderStatus(b.dataset.id, b.dataset.status);
+      orders = orders.map((order) => order.id === updated.id ? updated : order);
+      if (updated.status === "OUT_FOR_DELIVERY") { dashboard.assigned_count = Math.max(0, dashboard.assigned_count - 1); dashboard.out_for_delivery_count += 1; }
+      if (updated.status === "DELIVERED") { dashboard.out_for_delivery_count = Math.max(0, dashboard.out_for_delivery_count - 1); dashboard.delivered_count += 1; }
       showMessage("message", "Order status updated.");
       await draw();
     } catch (err) {
+      b.disabled = false; b.removeAttribute("aria-busy"); b.textContent = idleLabel;
       showMessage("message", err.message, true);
     }
   });

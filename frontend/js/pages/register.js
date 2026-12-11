@@ -19,7 +19,8 @@ document.getElementById("register-form").addEventListener("submit", async (e) =>
       true,
     );
   const button = e.target.querySelector("button[type='submit']");
-  if (button) button.disabled = true;
+  const idleLabel = button?.textContent || "Create account";
+  if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); button.textContent = "Creating account…"; }
   try {
     const user = await registerAccount({
       email,
@@ -30,6 +31,6 @@ document.getElementById("register-form").addEventListener("submit", async (e) =>
   } catch (err) {
     showMessage("message", err.message || "Could not create the account.", true);
   } finally {
-    if (button) button.disabled = false;
+    if (button) { button.disabled = false; button.removeAttribute("aria-busy"); button.textContent = idleLabel; }
   }
 });

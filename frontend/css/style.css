@@ -334,9 +334,7 @@ select {
   cursor: pointer;
   text-align: left;
   box-shadow: var(--shadow-sm);
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease;
+  transition: transform 180ms ease;
 }
 
 .category-tile:hover {
@@ -429,9 +427,7 @@ select {
 .menu-card {
   overflow: hidden;
   padding: 0 0 20px;
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease;
+  transition: transform 180ms ease;
 }
 
 .restaurant-card:hover,
@@ -628,8 +624,7 @@ select {
   text-decoration: none;
   transition:
     transform 160ms ease,
-    box-shadow 160ms ease,
-    background 160ms ease,
+    background-color 160ms ease,
     border-color 160ms ease;
 }
 

@@ -34,8 +34,12 @@ async function draw() {
 }
 
 async function run(action) {
+  const activeButton = root.querySelector("button:focus");
+  if (activeButton?.disabled) return;
+  const idleLabel = activeButton?.textContent;
+  if (activeButton) { activeButton.disabled = true; activeButton.setAttribute("aria-busy", "true"); activeButton.textContent = "Saving…"; }
   try { await action(); showMessage("message", "Updated successfully."); await draw(); }
-  catch (error) { showMessage("message", error.message, true); }
+  catch (error) { if (activeButton) { activeButton.disabled = false; activeButton.removeAttribute("aria-busy"); activeButton.textContent = idleLabel; } showMessage("message", error.message, true); }
 }
 
 try {

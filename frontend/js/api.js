@@ -297,6 +297,11 @@ export const api = {
       return normalizeOrder(data);
     },
     getOrdersForCustomer: async () => api.orders.getOrders(),
+    getAIOrderInsights: async (prompt_type, question = null) =>
+      apiFetch("/ai/orders/insights", {
+        method: "POST",
+        body: { prompt_type, ...(question ? { question } : {}) },
+      }),
     getOrdersForRestaurant: async () => api.owner.getOrders(),
     getOrdersForDelivery: async () => api.delivery.getOrders(),
     createOrder: async (payload) => {

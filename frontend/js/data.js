@@ -63,7 +63,7 @@ export const DUMMY_DATA = {
       rating: 4.5,
       is_open: true,
       image:
-        "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800",
+        "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=900&auto=format&fit=crop&q=85",
     },
     {
       id: "R002",
@@ -73,7 +73,7 @@ export const DUMMY_DATA = {
       rating: 4.3,
       is_open: true,
       image:
-        "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800",
+        "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900&auto=format&fit=crop&q=85",
     },
   ],
   menu: [
@@ -84,7 +84,7 @@ export const DUMMY_DATA = {
       description: "Crispy dosa with potato masala.",
       price: CATALOG_UPDATES.menuPrices.M001.price,
       image:
-        "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800",
+        "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=900&auto=format&fit=crop&q=85",
       is_available: true,
     },
     {
@@ -94,7 +94,7 @@ export const DUMMY_DATA = {
       description: "Soft idlis with sambar.",
       price: CATALOG_UPDATES.menuPrices.M002.price,
       image:
-        "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800",
+        "https://images.unsplash.com/photo-1630383249896-424e482df921?w=900&auto=format&fit=crop&q=85",
       is_available: true,
     },
     {
@@ -103,7 +103,8 @@ export const DUMMY_DATA = {
       name: "Plain Dosa",
       description: "Classic crispy dosa.",
       price: CATALOG_UPDATES.menuPrices.M003.price,
-      image: "",
+      image:
+        "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=900&auto=format&fit=crop&q=85",
       is_available: true,
     },
     {
@@ -113,7 +114,7 @@ export const DUMMY_DATA = {
       description: "Cheese, tomato and basil.",
       price: CATALOG_UPDATES.menuPrices.M004.price,
       image:
-        "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=800",
+        "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=900&auto=format&fit=crop&q=85",
       is_available: true,
     },
     {

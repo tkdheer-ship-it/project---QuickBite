@@ -17,6 +17,24 @@
         </div>
         <a class="btn btn-primary" href="index.html">Order Food</a>
       </section>
+      <section class="section" aria-labelledby="ai-insights-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">Personalized with AI</p><h2 id="ai-insights-title">Order insights</h2></div>
+        </div>
+        <article class="card">
+          <p>Get a summary of your orders or ask a question about your order history.</p>
+          <div class="form-group">
+            <label for="ai-question">Your question (optional)</label>
+            <textarea id="ai-question" rows="3" maxlength="500" placeholder="What do I order most often?"></textarea>
+          </div>
+          <div class="order-actions">
+            <button class="btn btn-primary" id="ai-summary" type="button">Summarize my orders</button>
+            <button class="btn btn-secondary" id="ai-insights" type="button">Answer my question</button>
+          </div>
+          <p id="ai-status" class="muted" role="status" aria-live="polite"></p>
+          <div id="ai-answer" class="empty" hidden></div>
+        </article>
+      </section>
       <section class="section">
         <div class="stats-grid">
           <article class="card stat-card">

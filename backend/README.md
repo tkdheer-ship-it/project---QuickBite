@@ -11,7 +11,8 @@ The API uses synchronous SQLAlchemy sessions with Supabase PostgreSQL via `psyco
    ```
 2. Set `DATABASE_URL` in `.env` to your Supabase PostgreSQL connection string (direct or pooler URL with `sslmode=require`).
 3. Generate and set a private `JWT_SECRET_KEY` with at least 32 bytes.
-4. Keep `.env` local; it is ignored by Git.
+4. Set `GEMINI_API_KEY` to enable customer order summaries and insights. Without it, the AI endpoint returns `503` with a setup message; other QuickBite features continue to work.
+5. Keep `.env` local; it is ignored by Git.
 
 > Without `.env` / `DATABASE_URL`, the API can start, but `/health` and database-backed routes return `503`.
 
@@ -44,5 +45,6 @@ the seed script can create one development owner and delivery account from
 - **Orders & State Transitions**: `POST /orders`, `GET /orders`, `GET /orders/{order_id}`, `PATCH /orders/{order_id}/status`, `POST /orders/{order_id}/cancel`, `PATCH /orders/{order_id}/address` (customer, while `PLACED`)
 - **Owner & Delivery**: `GET /owner/dashboard`, `GET /owner/orders`, `GET /owner/menu`, `GET /owner/delivery-partners`, `PATCH /owner/orders/{order_id}/status`, `GET /delivery/dashboard`, `GET /delivery/orders`, `PATCH /delivery/orders/{order_id}/status`
 - **Payments, Returns & Reviews**: `GET /orders/{order_id}/payment`, `POST /orders/{order_id}/return-request`, `GET /owner/returns`, `POST /restaurant/orders/{order_id}/return-decision`, `PATCH /owner/returns/{order_id}` (legacy), `POST /orders/{order_id}/review`, `GET /restaurants/{restaurant_id}/reviews`
+- **Customer AI**: `POST /ai/orders/insights` (Gemini-powered summaries and order-history questions; authenticated customer only, limited by `AI_REQUESTS_PER_HOUR`, default 10 per hour)
 
-There is currently no AI summary/insights API. Return requests keep the payment in `mock_paid` until an owner approves; approval sets `refund_pending` as specified.
+When a restaurant owner approves a return, the payment moves to `refund_pending`; rejected requests leave the original dummy charge unchanged. Customer insights use only the authenticated customer's own order history.

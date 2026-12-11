@@ -40,12 +40,16 @@ document
   .getElementById("checkout-form")
   .addEventListener("submit", async (e) => {
     e.preventDefault();
+    const submitButton = e.target.querySelector("button[type='submit']");
+    if (submitButton?.disabled) return;
     const c = getCart();
     if (!c.items.length)
       return showMessage("message", "Your cart is empty.", true);
     const address = document.getElementById("delivery-address").value.trim();
     if (!address)
       return showMessage("message", "Enter a delivery address.", true);
+    const idleLabel = submitButton?.textContent || "Place Order";
+    if (submitButton) { submitButton.disabled = true; submitButton.setAttribute("aria-busy", "true"); submitButton.textContent = "Placing order…"; }
     try {
       const order = await api.orders.createOrder({
         customer_id: user.id,
@@ -57,5 +61,7 @@ document
       location.href = `order.html?id=${order.id}`;
     } catch (err) {
       showMessage("message", err.message, true);
+    } finally {
+      if (submitButton) { submitButton.disabled = false; submitButton.removeAttribute("aria-busy"); submitButton.textContent = idleLabel; }
     }
   });

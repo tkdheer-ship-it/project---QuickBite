@@ -35,6 +35,10 @@ class Settings:
     def gemini_api_key(self) -> str | None:
         return os.getenv("GEMINI_API_KEY")
 
+    @property
+    def ai_requests_per_hour(self) -> int:
+        return int(os.getenv("AI_REQUESTS_PER_HOUR", "10"))
+
 
 settings = Settings()
 

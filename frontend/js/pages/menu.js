@@ -10,6 +10,7 @@ const title = document.getElementById("restaurant-title"),
   desc = document.getElementById("restaurant-description"),
   image = document.getElementById("restaurant-image"),
   root = document.getElementById("menu-list");
+let menuItems = [];
 if (!restaurant) {
   title.textContent = "Restaurant not found";
   image.hidden = true;
@@ -21,9 +22,9 @@ if (!restaurant) {
     restaurant.image ||
     "https://images.unsplash.com/photo-1547592180-85f173990554?w=800&auto=format&fit=crop&q=80";
   image.alt = `${restaurant.name} restaurant`;
-  const menu = await api.menu.getMenuForRestaurant(id);
+  menuItems = await api.menu.getMenuForRestaurant(id);
   root.innerHTML =
-    menu
+    menuItems
       .map(
         (m) =>
           `<article class="menu-card"><img src="${escapeHtml(m.image || "")}" alt="${escapeHtml(m.name)}"><h3>${escapeHtml(m.name)}</h3><p>${escapeHtml(m.description)}</p><p class="price">${formatCurrency(m.price)}</p>${badge(m.is_available ? "AVAILABLE" : "UNAVAILABLE")}${getCurrentUser()?.role === "customer" && m.is_available ? `<div class="actions"><button class="btn btn-primary" data-add="${m.id}">Add to cart</button></div>` : ""}</article>`,
@@ -33,8 +34,9 @@ if (!restaurant) {
 root.addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-add]");
   if (!btn) return;
-  const item = await api.menu.getMenuItem(btn.dataset.add);
+  const item = menuItems.find((candidate) => candidate.id === btn.dataset.add);
   if (!getCurrentUser()) return (location.href = "login.html");
+  if (!item || btn.disabled) return;
   if (addToCart(item, item.restaurant_id)) {
     showMessage("message", `${item.name} added to cart.`);
     document.getElementById("cart-count").textContent = getCartCount();

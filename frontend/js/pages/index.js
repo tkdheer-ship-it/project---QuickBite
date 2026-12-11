@@ -3,48 +3,63 @@ import { renderNavbar } from "../auth.js";
 import { escapeHtml, badge, formatCurrency } from "../helper.js";
 renderNavbar();
 const healthStatus = document.getElementById("api-health");
-try {
-  await api.health.check();
-} catch (error) {
-  healthStatus.textContent = `Backend unavailable: ${error.message}`;
-  healthStatus.classList.add("alert", "alert-error");
-}
 const root = document.getElementById("restaurant-list");
 let restaurants = [];
 let restaurantMenus = [];
-try {
-  restaurants = await api.restaurants.getRestaurants();
-  restaurantMenus = await Promise.all(
-    restaurants.map((restaurant) => api.menu.getMenuForRestaurant(restaurant.id)),
-  );
-} catch (error) {
-  healthStatus.textContent = `Could not load QuickBite catalog: ${error.message}`;
-  healthStatus.classList.add("alert", "alert-error");
-}
-const menusByRestaurant = new Map(
-  restaurants.map((restaurant, index) => [restaurant.id, restaurantMenus[index]]),
-);
+const menusByRestaurant = new Map();
+const menuSearchByRestaurant = new Map();
+let allMenuSearchRequest = null;
 const search = document.getElementById("restaurant-search");
 const sort = document.getElementById("restaurant-sort");
 const openOnly = document.getElementById("open-only");
 const locationFilter = document.getElementById("location-filter");
-const locations = [
-  ...new Set(restaurants.map((restaurant) => restaurant.address).filter(Boolean)),
-].sort((a, b) => a.localeCompare(b));
-locations.forEach((location) => {
-  const option = document.createElement("option");
-  option.value = location;
-  option.textContent = location;
-  locationFilter.append(option);
-});
+let searchableByRestaurant = new Map();
+
+const FOOD_IMAGES = {
+  restaurants: {
+    "dosa district": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=900&auto=format&fit=crop&q=85",
+    "dosa hut": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=900&auto=format&fit=crop&q=85",
+    "pizza hut": "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900&auto=format&fit=crop&q=85",
+  },
+  dishes: {
+    "masala dosa": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=900&auto=format&fit=crop&q=85",
+    "idli sambar": "https://images.unsplash.com/photo-1630383249896-424e482df921?w=900&auto=format&fit=crop&q=85",
+    "plain dosa": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=900&auto=format&fit=crop&q=85",
+    "margherita pizza": "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=900&auto=format&fit=crop&q=85",
+  },
+};
+const FALLBACK_IMAGES = {
+  restaurant: "https://images.unsplash.com/photo-1547592180-85f173990554?w=900&auto=format&fit=crop&q=80",
+  dish: "https://images.unsplash.com/photo-1547592180-85f173990554?w=900&auto=format&fit=crop&q=80",
+};
+
+function bindImageFallbacks(container) {
+  container.querySelectorAll("img[data-fallback]").forEach((image) => {
+    image.addEventListener("error", () => {
+      if (image.src !== image.dataset.fallback) image.src = image.dataset.fallback;
+    }, { once: true });
+  });
+}
+
+function setRestaurants(data) {
+  restaurants = data;
+  searchableByRestaurant = new Map(restaurants.map((restaurant) => [
+    restaurant.id,
+    [restaurant.name, restaurant.description, restaurant.address].join(" ").toLocaleLowerCase(),
+  ]));
+  const locations = [...new Set(restaurants.map((restaurant) => restaurant.address).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b));
+  locationFilter.replaceChildren(new Option("All locations", ""));
+  locations.forEach((location) => locationFilter.add(new Option(location, location)));
+  drawRestaurants();
+  renderTopRated();
+}
 
 function restaurantCard(restaurant) {
-  const image =
-    restaurant.image ||
-    "https://images.unsplash.com/photo-1547592180-85f173990554?w=800&auto=format&fit=crop&q=80";
+  const image = FOOD_IMAGES.restaurants[restaurant.name.trim().toLocaleLowerCase()] || restaurant.image || FALLBACK_IMAGES.restaurant;
   return `
     <article class="restaurant-card">
-      <img src="${escapeHtml(image)}" alt="${escapeHtml(restaurant.name)}">
+      <img src="${escapeHtml(image)}" data-fallback="${FALLBACK_IMAGES.restaurant}" alt="${escapeHtml(`${restaurant.name} restaurant, serving ${restaurant.name.toLocaleLowerCase().includes("pizza") ? "freshly baked pizza" : "South Indian dishes"}`)}" loading="lazy" decoding="async">
       <div class="restaurant-meta">
         <h3>${escapeHtml(restaurant.name)}</h3>
         <span class="rating">${escapeHtml(restaurant.rating ?? "—")}</span>
@@ -65,17 +80,8 @@ function drawRestaurants() {
       if (openOnly.checked && !restaurant.is_open) return false;
       if (locationFilter.value && restaurant.address !== locationFilter.value)
         return false;
-      const menuText = (menusByRestaurant.get(restaurant.id) || [])
-        .map((item) => `${item.name} ${item.description}`)
-        .join(" ");
-      const searchable = [
-        restaurant.name,
-        restaurant.description,
-        restaurant.address,
-        menuText,
-      ]
-        .join(" ")
-        .toLocaleLowerCase();
+      const menuText = menuSearchByRestaurant.get(restaurant.id) || "";
+      const searchable = `${searchableByRestaurant.get(restaurant.id) || ""} ${menuText}`;
       return !query || searchable.includes(query);
     })
     .sort((a, b) =>
@@ -87,6 +93,7 @@ function drawRestaurants() {
   root.innerHTML = results.length
     ? results.map(restaurantCard).join("")
     : `<div class="empty">No restaurants match that search. Try another dish or search term.</div>`;
+  bindImageFallbacks(root);
 }
 
 document
@@ -106,21 +113,41 @@ document.querySelectorAll("[data-category]").forEach((button) => {
   button.addEventListener("click", () => {
     search.value = button.dataset.category;
     drawRestaurants();
+    void loadRemainingMenuSearchData();
     document
       .getElementById("restaurants")
       .scrollIntoView({ behavior: "smooth" });
   });
 });
-drawRestaurants();
 
+async function loadRemainingMenuSearchData() {
+  if (!restaurants.length) return;
+  if (allMenuSearchRequest) return allMenuSearchRequest;
+  allMenuSearchRequest = (async () => {
+    const missing = restaurants.filter((restaurant) => !menusByRestaurant.has(restaurant.id));
+    const results = await Promise.allSettled(missing.map((restaurant) => api.menu.getMenuForRestaurant(restaurant.id)));
+    results.forEach((result, index) => {
+      if (result.status !== "fulfilled") return;
+      const restaurant = missing[index];
+      menusByRestaurant.set(restaurant.id, result.value);
+      menuSearchByRestaurant.set(restaurant.id, result.value.map((item) => `${item.name} ${item.description}`).join(" ").toLocaleLowerCase());
+    });
+    drawRestaurants();
+  })();
+  return allMenuSearchRequest;
+}
+
+search.addEventListener("input", () => {
+  if (search.value.trim().length >= 2) void loadRemainingMenuSearchData();
+});
 const topRatedRoot = document.getElementById("top-rated-list");
-const topRated = [...restaurants]
-  .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))
-  .slice(0, 3);
-topRatedRoot.innerHTML = topRated.length
-  ? topRated.map(restaurantCard).join("")
-  : `<div class="empty">Restaurant ratings will appear here when available.</div>`;
+function renderTopRated() {
+  const topRated = [...restaurants].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)).slice(0, 3);
+  topRatedRoot.innerHTML = topRated.length ? topRated.map(restaurantCard).join("") : `<div class="empty">Restaurant ratings will appear here when available.</div>`;
+  bindImageFallbacks(topRatedRoot);
+}
 
+function renderDishes() {
 const dishes = restaurantMenus
   .flat()
   .filter((item) => item.is_available)
@@ -130,12 +157,10 @@ dishRoot.innerHTML =
   dishes
     .map((item) => {
       const restaurant = restaurants.find((x) => x.id === item.restaurant_id);
-      const image =
-        item.image ||
-        "https://images.unsplash.com/photo-1547592180-85f173990554?w=800&auto=format&fit=crop&q=80";
+      const image = FOOD_IMAGES.dishes[item.name.trim().toLocaleLowerCase()] || item.image || FALLBACK_IMAGES.dish;
       return `
         <article class="dish-card">
-          <img src="${escapeHtml(image)}" alt="${escapeHtml(item.name)}">
+          <img src="${escapeHtml(image)}" data-fallback="${FALLBACK_IMAGES.dish}" alt="${escapeHtml(`${item.name}${item.name.toLocaleLowerCase().includes("pizza") ? ", topped with mozzarella, tomato and basil" : item.name.toLocaleLowerCase().includes("idli") ? ", served with sambar and chutney" : item.name.toLocaleLowerCase().includes("masala") ? ", filled with spiced potato masala" : ", thin and crisp South Indian rice crepe"}`)}" loading="lazy" decoding="async">
           <div class="dish-card-body">
             <h3>${escapeHtml(item.name)}</h3>
             <p>${escapeHtml(restaurant?.name || "")}</p>
@@ -147,3 +172,35 @@ dishRoot.innerHTML =
         </article>`;
     })
     .join("") || `<div class="empty">Menu highlights will appear here when available.</div>`;
+bindImageFallbacks(dishRoot);
+}
+renderDishes();
+
+// Check health alongside the catalog instead of making it a prerequisite for rendering.
+const healthRequest = api.health.check().catch((error) => {
+  healthStatus.textContent = `Backend unavailable: ${error.message}`;
+  healthStatus.classList.add("alert", "alert-error");
+});
+try {
+  const data = await api.restaurants.getRestaurants();
+  setRestaurants(data);
+  // Menus enrich dish search and highlights, but should not delay the restaurant list.
+  const featuredRestaurants = [...data]
+    .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))
+    .slice(0, 3);
+  const menuResults = await Promise.allSettled(featuredRestaurants.map((restaurant) => api.menu.getMenuForRestaurant(restaurant.id)));
+  restaurantMenus = menuResults.map((result) => result.status === "fulfilled" ? result.value : []);
+  featuredRestaurants.forEach((restaurant, index) => {
+    const menu = restaurantMenus[index];
+    menusByRestaurant.set(restaurant.id, menu);
+    menuSearchByRestaurant.set(restaurant.id, menu.map((item) => `${item.name} ${item.description}`).join(" ").toLocaleLowerCase());
+  });
+  drawRestaurants();
+  renderDishes();
+  if (search.value.trim().length >= 2) void loadRemainingMenuSearchData();
+} catch (error) {
+  healthStatus.textContent = `Could not load QuickBite catalog: ${error.message}`;
+  healthStatus.classList.add("alert", "alert-error");
+} finally {
+  await healthRequest;
+}

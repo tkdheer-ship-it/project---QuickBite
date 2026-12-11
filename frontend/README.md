@@ -31,5 +31,5 @@ Password for all demo accounts: `123456`
 - CORS allows the common local frontend ports (5500, 5501, 5173) by default. If `CORS_ORIGINS` is set in the backend environment, include the frontend's exact origin there and restart FastAPI.
 - Owners can select delivery partners from the backend's owner-authorized partner list.
 - Customers can change an address only while an order is `PLACED`; order details refresh status automatically while active and offer a manual refresh.
-- The backend currently has no AI summary/insights endpoint, so AI summaries are not available in the UI.
+- Customers can request an AI order summary or ask a question about their order history from the dashboard. Configure `GEMINI_API_KEY` in the backend environment; requests are limited to 10 per customer per hour by default (`AI_REQUESTS_PER_HOUR`).
 - Menu and restaurant photography may use remote image URLs; there are no bundled image assets.
