@@ -81,3 +81,52 @@ def test_ai_insights_validation_and_empty_history(client, auth_headers, monkeypa
     assert response.status_code == 200
     assert response.json()["orders_considered"] == 0
     assert "no orders" in response.json()["answer"].lower()
+
+
+def test_ai_provider_missing_key_returns_configuration_error(client, auth_headers, monkeypatch):
+    ai_limiter._requests.clear()
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    client.post(
+        "/orders",
+        json={"restaurant_id": "R001", "items": [{"menu_item_id": "M001", "quantity": 1}], "delivery_address_text": "Home"},
+        headers=auth_headers["customer"],
+    )
+    response = client.post("/ai/orders/insights", json={"prompt_type": "summary"}, headers=auth_headers["customer"])
+    assert response.status_code == 503
+    assert "GEMINI_API_KEY" in response.json()["details"]
+
+
+def test_ai_provider_authentication_failure_is_not_reported_as_unavailable(client, auth_headers, monkeypatch):
+    import io
+    import json
+    from urllib.error import HTTPError
+    from app.services import ai_service
+
+    ai_limiter._requests.clear()
+    monkeypatch.setenv("GEMINI_API_KEY", "invalid-test-key")
+    error = HTTPError("https://generativelanguage.googleapis.com", 401, "Unauthorized", {}, io.BytesIO(json.dumps({"error": {"status": "UNAUTHENTICATED"}}).encode()))
+    monkeypatch.setattr(ai_service, "urlopen", lambda *args, **kwargs: (_ for _ in ()).throw(error))
+    client.post(
+        "/orders",
+        json={"restaurant_id": "R001", "items": [{"menu_item_id": "M001", "quantity": 1}], "delivery_address_text": "Home"},
+        headers=auth_headers["customer"],
+    )
+    response = client.post("/ai/orders/insights", json={"prompt_type": "summary"}, headers=auth_headers["customer"])
+    assert response.status_code == 502
+    assert "rejected its API key" in response.json()["details"]
+
+
+def test_ai_provider_timeout_has_specific_status(client, auth_headers, monkeypatch):
+    from app.services import ai_service
+
+    ai_limiter._requests.clear()
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(ai_service, "urlopen", lambda *args, **kwargs: (_ for _ in ()).throw(TimeoutError("provider timeout")))
+    client.post(
+        "/orders",
+        json={"restaurant_id": "R001", "items": [{"menu_item_id": "M001", "quantity": 1}], "delivery_address_text": "Home"},
+        headers=auth_headers["customer"],
+    )
+    response = client.post("/ai/orders/insights", json={"prompt_type": "summary"}, headers=auth_headers["customer"])
+    assert response.status_code == 504
+    assert "did not respond in time" in response.json()["details"]
