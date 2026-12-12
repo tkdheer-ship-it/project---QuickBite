@@ -23,8 +23,8 @@ restaurant ordering with customer, kitchen, and delivery dashboards.
 | Role | Email | Password |
 | :--- | :--- | :--- |
 | Customer | customer@quickbite.com | 123456 |
-| Owner | owner@quickbite.com.com |123456
-| Partner | delivery@quickbite.com/  | 123456 |
+| Owner    | dosa@quickbite.com     | 123456 |
+| Partner  | delivery@quickbite.com | 123456 |
 
 ## Local setup
 
@@ -56,9 +56,9 @@ uvicorn app.main:app --reload
 - `GEMINI_MODEL=gemini-2.5-flash`
 - `AI_REQUESTS_PER_HOUR=60`
 
-### Vercel
+### API Documents
 
-- `API_BASE_URL=https://onrender.com`
+- https://project-quickbite.onrender.com/docs
 
 ## Features
 
