@@ -1,5 +1,5 @@
 // Override this in localStorage (`quickbite-api-url`) when using a remote API.
-export const API_BASE_URL = (localStorage.getItem("quickbite-api-url") || "http://127.0.0.1:8000").replace(/\/$/, "");
+export const API_BASE_URL = (localStorage.getItem("quickbite-api-url") || "https://project-quickbite.onrender.com").replace(/\/$/, "");
 
 const TOKEN_KEY = "quickbite-access-token";
 const USER_KEY = "quickbite-current-user";
