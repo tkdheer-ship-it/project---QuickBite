@@ -14,17 +14,17 @@ restaurant ordering with customer, kitchen, and delivery dashboards.
 
 ## Live URLs
 
-- Frontend (Vercel): https://vercel.app
-- API (Render): https://onrender.com
+- Frontend (Vercel): https://project-quickbite-frontend.vercel.app
+- API (Render): https://project-quickbite.onrender.com
 - Database: Supabase project (private)
 
 ## Demo accounts
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| Customer | customer@cQuickbite.com | 123456 |
-| Owner | owner1@Quickbite.com.com |123456
-| Partner | delivery1@Quickbite.com/  | 123456 |
+| Customer | customer@quickbite.com | 123456 |
+| Owner | owner@quickbite.com.com |123456
+| Partner | delivery@quickbite.com/  | 123456 |
 
 ## Local setup
 
